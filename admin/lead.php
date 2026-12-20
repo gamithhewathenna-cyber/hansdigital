@@ -22,7 +22,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($action === 'delete') {
         db()->prepare('DELETE FROM audit_leads WHERE id = ?')->execute([$id]);
         flash('Lead deleted permanently.');
-        redirect('index.php');
+        redirect('leads.php');
     }
 }
 
@@ -33,7 +33,7 @@ $lead = $q->fetch();
 admin_header($lead ? $lead['name'] : 'Lead not found', 'leads', $user);
 
 if (!$lead) {
-    echo '<div class="a-card a-empty"><h2>Lead not found.</h2><p><a class="a-link" href="index.php">← Back to leads</a></p></div>';
+    echo '<div class="a-card a-empty"><h2>Lead not found.</h2><p><a class="a-link" href="leads.php">← Back to leads</a></p></div>';
     admin_footer();
     exit;
 }
@@ -45,7 +45,7 @@ $mailto = 'mailto:' . rawurlencode($lead['email'])
     . '?subject=' . rawurlencode('Your free performance audit')
     . '&body=' . rawurlencode("Hi $first,\n\n");
 ?>
-<a class="a-link" href="index.php">← All leads</a>
+<a class="a-link" href="leads.php">← All leads</a>
 <div class="a-head">
   <div>
     <p class="label">Lead · <?= e(local_time($lead['created_at'])) ?></p>

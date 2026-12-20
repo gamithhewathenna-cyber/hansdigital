@@ -1,6 +1,15 @@
 <?php
 /** Public page header. Expects $page, $title, $desc. */
 $s = settings();
+
+// Under construction: visitors see the coming-soon page; logged-in admins see the real site.
+$isAdmin = admin_is_logged_in();
+$preview = $isAdmin && ($_GET['preview'] ?? '') === 'construction';
+if ((under_construction() && !$isAdmin) || $preview) {
+    require __DIR__ . '/coming-soon.php';
+    exit;
+}
+
 $siteConfig = [
     'photo'         => $s['photo'],
     'bookingUrl'    => $s['booking_url'],
@@ -30,6 +39,7 @@ $siteConfig = [
 <script>window.SITE_CONFIG = <?= json_encode($siteConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?>;</script>
 </head>
 <body data-page="<?= e($page) ?>">
+<?php if ($isAdmin && under_construction()): ?><div class="admin-notice">Under construction mode is <b>on</b>. Visitors see the coming-soon page. Only you can see this site because you're logged in. <a href="admin/construction.php">Manage</a> · <a href="?preview=construction">Preview</a></div><?php endif; ?>
 <header class="header"><div class="wrap"><div class="nav">
 <a class="brand" href="index.php"><span class="logo">HW</span><span class="brand-text">Hans Wickramasinghe<small>DIGITAL MARKETING CONSULTANT</small></span></a>
 <nav class="navlinks" id="navlinks" aria-label="Main navigation"><a href="index.php"<?= $page === 'home' ? ' aria-current="page"' : '' ?>>Home</a><a href="index.php#approach">Approach</a><a href="index.php#about">About</a><a href="audit.php"<?= $page === 'audit' ? ' aria-current="page"' : '' ?>>Performance Audit</a><a href="booking.php"<?= $page === 'booking' ? ' aria-current="page"' : '' ?>>Book a Call</a></nav>

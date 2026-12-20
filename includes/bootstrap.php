@@ -79,6 +79,7 @@ function settings(): array
     $cache = [
         'photo' => '', 'booking_url' => '', 'email' => '', 'linkedin' => '',
         'instagram' => '', 'gtm_id' => '', 'site_url' => '',
+        'maintenance' => '0', 'maintenance_title' => '', 'maintenance_message' => '',
     ];
     try {
         foreach (db()->query('SELECT setting_key, setting_value FROM site_settings') as $row) {
@@ -144,6 +145,31 @@ function start_admin_session(): void
         'samesite' => 'Lax',
     ]);
     session_start();
+}
+
+/**
+ * True when a logged-in admin is viewing (used on public pages so the
+ * admin can still see the full site while it is under construction).
+ * Only starts a session when the admin cookie is present.
+ */
+function admin_is_logged_in(): bool
+{
+    if (empty($_COOKIE['hw_admin'])) return false;
+    start_admin_session();
+    return !empty($_SESSION['admin_id']) && (time() - ($_SESSION['last_seen'] ?? 0)) <= 7200;
+}
+
+/** True when the "under construction" page is switched on in the admin area. */
+function under_construction(): bool
+{
+    return (settings()['maintenance'] ?? '0') === '1';
+}
+
+/** Saves one or more site settings. */
+function save_settings(array $values): void
+{
+    $stmt = db()->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
+    foreach ($values as $k => $v) $stmt->execute([$k, (string) $v]);
 }
 
 function csrf_token(): string

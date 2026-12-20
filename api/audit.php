@@ -22,6 +22,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     respond(405, ['ok' => false, 'message' => 'Method not allowed.']);
 }
 
+// Closed to visitors while the site is under construction (admins can still test it)
+if (under_construction() && !admin_is_logged_in()) {
+    respond(503, ['ok' => false, 'message' => 'The website is under construction. Please try again soon.']);
+}
+
 // Only accept requests sent from this website
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '' && strtolower((string) parse_url($origin, PHP_URL_HOST)) !== strtolower(preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? ''))) {

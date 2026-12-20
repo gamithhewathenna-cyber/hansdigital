@@ -9,7 +9,7 @@ $fields = [
     'linkedin'    => ['LinkedIn URL', 'https://www.linkedin.com/in/your-name', ''],
     'instagram'   => ['Instagram URL', 'https://www.instagram.com/your-name', ''],
     'gtm_id'      => ['Google Tag Manager ID', 'GTM-XXXXXXX', 'Loads GTM / GA4 on every page.'],
-    'site_url'    => ['Live website address', 'https://hanswickramasinghe.com.au', 'Used for canonical links and Google structured data.'],
+    'site_url'    => ['Live website address', 'https://hansdigital.com.au', 'Used for canonical links and Google structured data.'],
 ];
 $errors = [];
 $current = settings();
@@ -53,8 +53,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
     if (!$errors) {
         $new['photo'] = $photo;
-        $stmt = db()->prepare('INSERT INTO site_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)');
-        foreach ($new as $k => $v) $stmt->execute([$k, $v]);
+        save_settings($new);
         // Remove the old photo file if it was replaced
         if ($current['photo'] !== $photo && str_starts_with($current['photo'], 'assets/uploads/')) {
             @unlink(APP_ROOT . '/assets/uploads/' . basename($current['photo']));
