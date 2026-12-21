@@ -172,6 +172,52 @@ function save_settings(array $values): void
     foreach ($values as $k => $v) $stmt->execute([$k, (string) $v]);
 }
 
+/* ---------------- Portrait photo ---------------- */
+
+/**
+ * Reads the "photo" upload and "remove_photo" tick box from the current
+ * form. Returns the photo path to keep (new, unchanged or '' when removed).
+ * Problems are added to $errors.
+ */
+function photo_from_request(string $current, array &$errors): string
+{
+    $photo = !empty($_POST['remove_photo']) ? '' : $current;
+    $file = $_FILES['photo'] ?? null;
+    if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return $photo;
+
+    $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errors[] = 'The photo could not be uploaded (it may be larger than your server allows).';
+        return $current;
+    }
+    if ($file['size'] > 5 * 1024 * 1024) {
+        $errors[] = 'The photo must be 5 MB or smaller.';
+        return $current;
+    }
+    $info = @getimagesize($file['tmp_name']);
+    if (!$info || !isset($types[$info['mime']])) {
+        $errors[] = 'The photo must be a JPG, PNG or WebP image.';
+        return $current;
+    }
+    $name = 'hans-' . bin2hex(random_bytes(6)) . '.' . $types[$info['mime']];
+    $dir = APP_ROOT . '/assets/uploads';
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+        $errors[] = 'The photo could not be saved. Check that assets/uploads is writable (permissions 755).';
+        return $current;
+    }
+    @chmod($dir . '/' . $name, 0644);
+    return 'assets/uploads/' . $name;
+}
+
+/** Saves the photo setting and deletes the old file if it was replaced. */
+function save_photo(string $old, string $new): void
+{
+    if ($old === $new) return;
+    save_settings(['photo' => $new]);
+    if (str_starts_with($old, 'assets/uploads/')) @unlink(APP_ROOT . '/assets/uploads/' . basename($old));
+}
+
 function csrf_token(): string
 {
     start_admin_session();

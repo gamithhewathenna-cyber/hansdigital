@@ -26,38 +26,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if ($new['gtm_id'] !== '' && !preg_match('/^GTM-[A-Z0-9]+$/', $new['gtm_id'])) $errors[] = 'Google Tag Manager ID must look like GTM-XXXXXXX.';
 
     // ---- Photo upload (JPG, PNG or WebP, up to 5 MB) ----
-    $photo = $current['photo'];
-    if (!empty($_POST['remove_photo'])) $photo = '';
-    $file = $_FILES['photo'] ?? null;
-    if ($file && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-        $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-        $info = $file['error'] === UPLOAD_ERR_OK ? @getimagesize($file['tmp_name']) : false;
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'The photo could not be uploaded (it may be larger than your server allows).';
-        } elseif ($file['size'] > 5 * 1024 * 1024) {
-            $errors[] = 'The photo must be 5 MB or smaller.';
-        } elseif (!$info || !isset($types[$info['mime']])) {
-            $errors[] = 'The photo must be a JPG, PNG or WebP image.';
-        } else {
-            $name = 'hans-' . bin2hex(random_bytes(6)) . '.' . $types[$info['mime']];
-            $dir = APP_ROOT . '/assets/uploads';
-            if (!is_dir($dir)) @mkdir($dir, 0755, true);
-            if (move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
-                @chmod($dir . '/' . $name, 0644);
-                $photo = 'assets/uploads/' . $name;
-            } else {
-                $errors[] = 'The photo could not be saved. Check that assets/uploads is writable (permissions 755).';
-            }
-        }
-    }
+    $photo = photo_from_request($current['photo'], $errors);
 
     if (!$errors) {
-        $new['photo'] = $photo;
         save_settings($new);
-        // Remove the old photo file if it was replaced
-        if ($current['photo'] !== $photo && str_starts_with($current['photo'], 'assets/uploads/')) {
-            @unlink(APP_ROOT . '/assets/uploads/' . basename($current['photo']));
-        }
+        save_photo($current['photo'], $photo);
         flash('Settings saved. Changes are live on the website now.');
         redirect('settings.php');
     }

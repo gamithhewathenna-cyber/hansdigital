@@ -6,8 +6,8 @@
 return [
 
     'hero' => [
-        'label' => 'Hero', 'anchor' => '',
-        'help'  => 'The first thing visitors see: your name, intro, stats and buttons.',
+        'label' => 'Hero', 'anchor' => '', 'photo' => true,
+        'help'  => 'The first thing visitors see: your name, photo, intro, stats and buttons.',
         'fields' => [
             'badge'      => ['type' => 'text', 'label' => 'Small badge above the name', 'default' => 'Independent digital marketing consultant'],
             'title'      => ['type' => 'text', 'label' => 'Name (first part)', 'default' => "I'm Hans"],
@@ -78,8 +78,8 @@ return [
     ],
 
     'about' => [
-        'label' => 'About', 'anchor' => 'about',
-        'help'  => '"Who is Hans?", credentials and the stats row. The photo is set in Site settings.',
+        'label' => 'About', 'anchor' => 'about', 'photo' => true,
+        'help'  => '"Who is Hans?", your photo, credentials and the stats row.',
         'fields' => [
             'label'      => ['type' => 'text', 'label' => 'Small label', 'default' => 'About me'],
             'title'      => ['type' => 'text', 'label' => 'Heading', 'default' => 'Who is'],

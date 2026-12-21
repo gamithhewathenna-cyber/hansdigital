@@ -17,14 +17,20 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             reset_page_section($pageKey, $secKey);
             flash($section['label'] . ' was reset to the original text.');
         } else {
+            // Photo first: if the upload fails, nothing is saved and the error is shown
+            $oldPhoto = settings()['photo'];
+            $photo = !empty($section['photo']) ? photo_from_request($oldPhoto, $errors) : $oldPhoto;
+            if ($errors) throw new RuntimeException('photo');
+
             $data = ['_show' => !empty($_POST['_show'])];
             foreach ($section['fields'] as $name => $f) $data[$name] = content_clean_value($f, $_POST['f'][$name] ?? '');
             save_page_section($pageKey, $secKey, $data);
+            save_photo($oldPhoto, $photo);
             flash($section['label'] . ' saved. The change is live on the homepage.');
         }
         redirect('home.php?s=' . rawurlencode($secKey));
     } catch (Throwable $t) {
-        $errors[] = 'Could not save. Check that the database is set up.' . (config('debug') ? ' ' . $t->getMessage() : '');
+        if (!$errors) $errors[] = 'Could not save. Check that the database is set up.' . (config('debug') ? ' ' . $t->getMessage() : '');
     }
 }
 
@@ -84,7 +90,7 @@ $anchor = $section['anchor'] ?? '';
 
 <?php foreach ($errors as $err): ?><p class="a-err" role="alert"><?= e($err) ?></p><?php endforeach; ?>
 
-<form method="post" class="a-grid a-editor" id="content-form">
+<form method="post" class="a-grid a-editor" id="content-form" enctype="multipart/form-data">
   <?= csrf_field() ?>
   <input type="hidden" name="action" value="save">
   <section class="a-card">
@@ -115,13 +121,26 @@ $anchor = $section['anchor'] ?? '';
     </div>
   </section>
 
-  <aside class="a-col a-sticky">
+  <aside class="a-col<?= empty($section['photo']) ? ' a-sticky' : '' ?>">
     <section class="a-card dark">
       <h2>Save changes</h2>
       <p class="a-muted" style="margin-bottom:16px">Changes go live on the homepage as soon as you save.</p>
       <button class="a-btn" type="submit" style="width:100%">Save <?= e(strtolower($section['label'])) ?></button>
       <a class="a-link" style="display:inline-block;margin-top:14px" href="../index.php<?= $anchor !== '' ? '#' . e($anchor) : '' ?>" target="_blank" rel="noopener">View on the website ↗</a>
     </section>
+    <?php if (!empty($section['photo'])): $photo = settings()['photo']; ?>
+    <section class="a-card">
+      <h2>Your photo</h2>
+      <p class="a-muted a-small" style="margin:0 0 4px">Used in the hero arch and the About section. A tall photo (about 4:5) works best.</p>
+      <div class="a-photo" id="photo-preview">
+        <?php if ($photo !== ''): ?><img src="../<?= e($photo) ?>" alt="Current photo"><?php else: ?><div class="a-photo-empty">HW.</div><?php endif; ?>
+      </div>
+      <div class="a-form">
+        <label><?= $photo !== '' ? 'Replace photo' : 'Upload photo' ?><input type="file" name="photo" id="photo-input" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP, up to 5 MB. Click Save to upload it.</small></label>
+        <?php if ($photo !== ''): ?><label class="a-check"><input type="checkbox" name="remove_photo" value="1"> Remove photo</label><?php endif; ?>
+      </div>
+    </section>
+    <?php endif; ?>
     <?php if ($edited): ?>
     <section class="a-card">
       <h2>Undo all edits</h2>
@@ -136,6 +155,13 @@ $anchor = $section['anchor'] ?? '';
 <script>
 document.addEventListener('DOMContentLoaded', function () {
   var $ = window.jQuery;
+
+  // Show the chosen photo before it is saved
+  $('#photo-input').on('change', function () {
+    var file = this.files && this.files[0];
+    if (!file || !/^image\/(jpeg|png|webp)$/.test(file.type)) return;
+    $('#photo-preview').empty().append($('<img>', { src: URL.createObjectURL(file), alt: 'New photo (not saved yet)' }));
+  });
   // Number the items and give their inputs the right names (f[field][0][title] ...)
   function renumber($rep) {
     var field = $rep.data('field');
