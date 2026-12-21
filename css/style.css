@@ -348,3 +348,9 @@ html[data-theme='dark'] .tag:not(.y) { background: var(--dark-2); border: 1px so
   .portrait-wrap.has-photo { max-width: 500px; }
   .about-photo.has-photo { max-width: 500px; }
 }
+
+/* Photo sits higher, closer to the name */
+.portrait-wrap.has-photo { margin-top: -90px; }
+.arch.has-photo img { pointer-events: none; }
+.hero .badge, .hero h1, .hero .sub { position: relative; z-index: 1; }
+@media (max-width: 1000px) { .portrait-wrap.has-photo { margin-top: -60px; } }
