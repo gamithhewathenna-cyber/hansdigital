@@ -359,3 +359,63 @@ html[data-theme='dark'] .tag:not(.y) { background: var(--dark-2); border: 1px so
 @media (min-width: 1001px) {
   .hero-side { align-self: start; padding: 70px 0 0; }
 }
+
+/* =========================================================
+   Motion (html.motion is set in the page head, and only when
+   the visitor has not asked for reduced motion)
+   ========================================================= */
+@keyframes m-up { from { opacity: 0; transform: translateY(36px); } }
+@keyframes m-down { from { opacity: 0; transform: translateY(-24px); } }
+@keyframes m-pop { from { opacity: 0; transform: translateY(60px) scale(.92); } }
+@keyframes m-left { from { opacity: 0; transform: translateX(-50px); } }
+@keyframes m-right { from { opacity: 0; transform: translateX(50px); } }
+@keyframes m-spin-in { from { opacity: 0; transform: scale(.3) rotate(-120deg); } }
+@keyframes m-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes m-float { 50% { transform: translateY(-10px); } }
+
+/* Page load: the hero builds itself step by step ("backwards" so the
+   mouse parallax can take over once each animation has finished) */
+.motion .header { animation: m-down .8s cubic-bezier(.2, .7, .2, 1) backwards; }
+.motion .hero .badge { animation: m-up .8s cubic-bezier(.2, .7, .2, 1) .15s backwards; }
+.motion .hero h1 { animation: m-up .9s cubic-bezier(.2, .7, .2, 1) .25s backwards; }
+.motion .hero h1 .hl { display: inline-block; background: linear-gradient(100deg, var(--yellow) 40%, #ffd28a 50%, var(--yellow) 60%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.motion .hero h1 .hl { animation: m-up 1s cubic-bezier(.2, .7, .2, 1) .45s backwards, m-shine 4s ease-in-out 1.6s infinite; }
+.motion .hero .sub { animation: m-up .8s cubic-bezier(.2, .7, .2, 1) .6s backwards; }
+.motion .hero .portrait-wrap { animation: m-pop 1.1s cubic-bezier(.2, .7, .2, 1) .5s backwards; }
+.motion .hero .hero-side.left { animation: m-left 1s cubic-bezier(.2, .7, .2, 1) .85s backwards; }
+.motion .hero .hero-side.right { animation: m-right 1s cubic-bezier(.2, .7, .2, 1) .85s backwards; }
+.motion .hero .hero-ctas { animation: m-up .8s cubic-bezier(.2, .7, .2, 1) 1.05s backwards; }
+.motion .hero .spin { animation: m-spin-in 1.2s cubic-bezier(.2, .7, .2, 1) .9s backwards; }
+.motion .hero .hero-micro { animation: m-up .8s ease 1.2s backwards; }
+.motion .hero .badge i { animation: m-float 3s ease-in-out 2s infinite; }
+.portrait-wrap { perspective: 1000px; }
+.arch, .hero-side, .spin { will-change: transform; }
+
+/* Scroll reveal (classes added by js/motion.js) */
+.rv { opacity: 0; transform: translateY(34px); }
+.rv-in { transition: opacity .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s), transform .9s cubic-bezier(.2, .7, .2, 1) var(--d, 0s) !important; }
+.about-photo.rv { transform: translateY(34px) scale(.94); }
+.brand-tile.rv { transform: translateY(20px) scale(.9); }
+
+/* Scroll progress bar */
+.scroll-bar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 100; background: linear-gradient(90deg, var(--yellow), #ffd28a); transform-origin: 0 50%; transform: scaleX(0); pointer-events: none; }
+
+/* Cursor glow and ring (mouse only) */
+.cursor-glow, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.cursor-on .cursor-glow, .cursor-on .cursor-ring { opacity: 1; }
+.cursor-glow { z-index: 0; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 159, 12, .16), rgba(255, 159, 12, 0) 62%); }
+.cursor-ring { z-index: 120; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; border: 2px solid var(--yellow); }
+.cursor-ring::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--yellow); opacity: 0; transform: scale(.2); transition: opacity .25s, transform .25s; }
+.cursor-ring { transition: opacity .3s, width .25s, height .25s, margin .25s, border-color .25s; }
+.cursor-ring.is-link { width: 60px; height: 60px; margin: -30px 0 0 -30px; border-color: rgba(255, 159, 12, .6); }
+.cursor-ring.is-link::after { opacity: .18; transform: scale(1); }
+.cursor-ring.is-down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+main, .header, .footer { position: relative; z-index: 1; }
+.header { z-index: 50; }
+
+/* Magnetic buttons and tilting cards ease back smoothly */
+.btn, .talk { transition: transform .35s cubic-bezier(.2, .7, .2, 1), background .2s, box-shadow .2s, color .2s; }
+.tilt { transition: transform .4s cubic-bezier(.2, .7, .2, 1), background .2s, color .2s, border-color .2s; transform-style: preserve-3d; position: relative; }
+.tilt:hover { transition: transform .12s linear, background .2s, color .2s, border-color .2s; }
+.step.tilt::after, .panel.tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .45), transparent 55%); }
+.step.tilt:hover::after, .panel.tilt:hover::after { opacity: 1; }

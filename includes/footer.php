@@ -7,6 +7,7 @@
 <script src="js/jquery-3.7.1.min.js"></script>
 <script src="js/site.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/motion.js"></script>
 <?php if ($page === 'audit'): ?><script src="js/audit.js"></script><?php endif; ?>
 </body>
 </html>
