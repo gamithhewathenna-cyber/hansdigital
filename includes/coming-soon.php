@@ -54,6 +54,8 @@ header('Cache-Control: no-store');
   .cs-links a:hover { border-color: var(--amber); color: var(--amber); }
   .cs-art { justify-self: center; width: min(100%, 360px); aspect-ratio: 4 / 5; border-radius: 999px 999px 28px 28px; overflow: hidden; background: var(--amber); display: grid; place-items: center; }
   .cs-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cs-art.has-photo { background: none; border-radius: 0; width: min(100%, 440px); }
+  .cs-art.has-photo img { object-fit: contain; object-position: center bottom; }
   .cs-art strong { font-family: var(--head); font-size: clamp(60px, 9vw, 110px); color: var(--espresso); letter-spacing: -.05em; }
   .cs-foot { padding: 24px 0; color: #a99f92; font-size: 14px; border-top: 1px solid #2a211a; }
   @media (max-width: 820px) { .cs-grid { grid-template-columns: 1fr; } .cs-art { width: min(70%, 280px); order: -1; } }
@@ -72,7 +74,7 @@ header('Cache-Control: no-store');
       <div class="cs-links"><?php foreach ($csLinks as [$href, $label]): ?><a href="<?= e($href) ?>"<?= str_starts_with($href, 'https://') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= e($label) ?></a><?php endforeach; ?></div>
     <?php endif; ?>
   </div>
-  <div class="cs-art"><?php if ($csPhoto): ?><img src="<?= e($csPhoto) ?>" alt="Hans Wickramasinghe"><?php else: ?><strong>HW.</strong><?php endif; ?></div>
+  <div class="cs-art<?= $csPhoto ? ' has-photo' : '' ?>"><?php if ($csPhoto): ?><img src="<?= e($csPhoto) ?>" alt="Hans Wickramasinghe"><?php else: ?><strong>HW.</strong><?php endif; ?></div>
 </div></main>
 <footer class="cs-foot"><div class="wrap">© <?= date('Y') ?> Hans Wickramasinghe · Brisbane, Australia</div></footer>
 </body>

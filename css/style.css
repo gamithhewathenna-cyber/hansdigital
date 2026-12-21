@@ -334,3 +334,17 @@ html[data-theme='dark'] .tag:not(.y) { background: var(--dark-2); border: 1px so
 /* Shown to logged-in admins while "under construction" is on */
 .admin-notice { background: var(--amber); color: var(--espresso); text-align: center; font-size: 14px; font-weight: 600; padding: 8px 16px; line-height: 1.4; }
 .admin-notice a { font-weight: 800; text-decoration: underline; }
+
+/* ---------- Real photo uploaded: show only the photo, larger ---------- */
+.hero-stage:has(.arch.has-photo) { grid-template-columns: 1fr minmax(0, 560px) 1fr; }
+.arch.has-photo { background: none; border-radius: 0; overflow: visible; aspect-ratio: 4 / 5; }
+.arch.has-photo::before { display: none; }
+.arch.has-photo img { object-fit: contain; object-position: center bottom; }
+.about-photo.has-photo::before { display: none; }
+.about-photo .frame.has-photo { inset: 0; background: none; clip-path: none; }
+.about-photo .frame.has-photo img { object-fit: contain; object-position: center bottom; }
+@media (max-width: 1000px) {
+  .hero-stage:has(.arch.has-photo) { grid-template-columns: 1fr; }
+  .portrait-wrap.has-photo { max-width: 500px; }
+  .about-photo.has-photo { max-width: 500px; }
+}

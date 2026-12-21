@@ -86,7 +86,10 @@
       $('[data-portrait]').each(function () {
         var $box = $(this);
         var $img = $('<img>', { alt: 'Hans Wickramasinghe, digital marketing consultant' });
-        $img.on('load', function () { $box.empty().append($img); });
+        $img.on('load', function () {
+          // has-photo removes the yellow placeholder shapes (see style.css)
+          $box.empty().append($img).addClass('has-photo').parent().addClass('has-photo');
+        });
         $img.attr('src', cfg.photo);
       });
     }
