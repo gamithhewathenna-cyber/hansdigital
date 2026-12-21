@@ -7,6 +7,8 @@ require __DIR__ . '/includes/header.php';
 
 // Text for every section is edited in Admin > Pages > Home
 $c = page_content('home');
+// Photo from Admin (put straight into the page so no placeholder flashes while loading)
+$photo = str_starts_with($s['photo'] ?? '', 'assets/uploads/') ? $s['photo'] : '';
 $audit = fn(string $label, string $where, string $cls = 'btn') => '<a class="' . $cls . '" href="audit.php" data-audit="' . $where . '">' . e($label) . ' <span class="ic" aria-hidden="true">↗</span></a>';
 $band = function (array $items, int $times): string {
     $out = '';
@@ -30,8 +32,9 @@ $band = function (array $items, int $times): string {
   <div class="follow" id="follow" hidden><p>Follow me on</p><div class="socials"><a data-contact="linkedin" hidden aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3v-11zm7 0h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4v-11z"/></svg></a><a data-contact="instagram" hidden aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a><a data-contact="email" hidden aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></div></div>
   <?php if ($h['stat2'] !== ''): ?><div class="stat"><strong><?= e($h['stat2']) ?></strong><span><?= text_html($h['stat2_text']) ?></span></div><?php endif; ?>
  </div>
- <div class="portrait-wrap">
-  <div class="arch" data-portrait><div class="mono"><strong>HW.</strong><span>Your photo goes here</span></div></div>
+ <div class="portrait-wrap<?= $photo ? ' has-photo' : '' ?>">
+  <?php if ($photo): ?><div class="arch has-photo"><img src="<?= e($photo) ?>" alt="Hans Wickramasinghe, digital marketing consultant" fetchpriority="high"></div>
+  <?php else: ?><div class="arch" data-portrait><div class="mono"><strong>HW.</strong><span>Your photo goes here</span></div></div><?php endif; ?>
   <div class="hero-ctas"><?= $audit($h['cta'], 'hero') ?><?php if ($h['cta2'] !== ''): ?><a class="btn ghost" href="booking.php"><?= e($h['cta2']) ?></a><?php endif; ?></div>
  </div>
  <div class="hero-side right">
@@ -66,7 +69,8 @@ $band = function (array $items, int $times): string {
 <?php $ab = $c['about']; if ($ab['_show']): ?>
 <section class="section on-dark" id="about"><div class="wrap">
  <div class="about">
-  <div class="about-photo"><div class="frame" data-portrait><strong>HW.</strong><span>Your photo goes here</span></div></div>
+  <?php if ($photo): ?><div class="about-photo has-photo"><div class="frame has-photo"><img src="<?= e($photo) ?>" alt="Hans Wickramasinghe" loading="lazy"></div></div>
+  <?php else: ?><div class="about-photo"><div class="frame" data-portrait><strong>HW.</strong><span>Your photo goes here</span></div></div><?php endif; ?>
   <div class="about-copy"><p class="label"><?= e($ab['label']) ?></p><h2><?= heading_html($ab['title'], $ab['title_hl']) ?></h2>
    <?php foreach (preg_split('/\n\s*\n/', $ab['paragraphs']) as $para): if (trim($para) === '') continue; ?><p><?= text_html(trim($para)) ?></p>
    <?php endforeach; ?>
