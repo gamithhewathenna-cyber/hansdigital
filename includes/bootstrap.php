@@ -246,3 +246,5 @@ function send_mail(string $to, string $subject, string $body, string $replyTo = 
     if (!$ok) $ok = @mail($to, $encodedSubject, $body, implode("\r\n", $headers));
     return $ok;
 }
+
+require __DIR__ . '/content.php';
