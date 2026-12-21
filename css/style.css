@@ -354,3 +354,8 @@ html[data-theme='dark'] .tag:not(.y) { background: var(--dark-2); border: 1px so
 .arch.has-photo img { pointer-events: none; }
 .hero .badge, .hero h1, .hero .sub { position: relative; z-index: 1; }
 @media (max-width: 1000px) { .portrait-wrap.has-photo { margin-top: -90px; } }
+
+/* Side text (stats, quote, tags) sits higher, so it shows without scrolling */
+@media (min-width: 1001px) {
+  .hero-side { align-self: start; padding: 70px 0 0; }
+}
