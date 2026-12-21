@@ -419,3 +419,17 @@ main, .header, .footer { position: relative; z-index: 1; }
 .tilt:hover { transition: transform .12s linear, background .2s, color .2s, border-color .2s; }
 .step.tilt::after, .panel.tilt::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .45), transparent 55%); }
 .step.tilt:hover::after, .panel.tilt:hover::after { opacity: 1; }
+
+/* ---------- Performance Audit popup ---------- */
+html.audit-open { overflow: hidden; }
+.audit-modal { position: fixed; inset: 0; z-index: 110; }
+.audit-modal-backdrop { position: absolute; inset: 0; background: rgba(25, 17, 11, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); opacity: 0; transition: opacity .3s ease; }
+.audit-modal-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; padding: clamp(14px, 4vh, 48px) 16px; pointer-events: none; }
+.audit-modal-box { position: relative; width: min(760px, 100%); margin: auto; pointer-events: auto; opacity: 0; transform: translateY(40px) scale(.96); transition: opacity .35s cubic-bezier(.2, .7, .2, 1), transform .45s cubic-bezier(.2, .7, .2, 1); }
+.audit-modal.is-open .audit-modal-backdrop { opacity: 1; }
+.audit-modal.is-open .audit-modal-box { opacity: 1; transform: none; }
+.audit-modal .audit-card { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .55); }
+.audit-modal .audit-card h2#audit-title { font-size: clamp(26px, 4vw, 40px); margin-bottom: 18px; }
+.audit-modal-close { position: absolute; top: 16px; right: 16px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 18px; font-weight: 800; display: grid; place-items: center; transition: transform .25s, background .2s, color .2s; }
+.audit-modal-close:hover { background: var(--espresso); color: var(--yellow); transform: rotate(90deg); }
+.audit-modal .audit-card > .label, .audit-modal .progress-meta { padding-right: 52px; }

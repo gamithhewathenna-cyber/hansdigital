@@ -28,6 +28,68 @@
     var contact = { name: '', email: '', phone: '' };
     var pending = false;
     var tracked = {};
+    var finished = false;
+
+    // Popup (every page except audit.php) or the audit page itself
+    var $modal = $('#audit-modal');
+    var inModal = $modal.length > 0 && $.contains($modal[0], $root[0]);
+    var introHtml = $root.html();
+    var lastFocus = null;
+
+    function showIntro() {
+      $root.html(introHtml);
+      $root.find('#start-audit')[0].focus({ preventScroll: true });
+    }
+
+    function resetAudit() {
+      step = 0; answers = {}; contact = { name: '', email: '', phone: '' };
+      pending = false; tracked = {}; finished = false;
+      $root.html(introHtml);
+    }
+
+    function openModal() {
+      if (!inModal) return;
+      if (finished) resetAudit();
+      lastFocus = document.activeElement;
+      $modal.prop('hidden', false);
+      $('html').addClass('audit-open');
+      requestAnimationFrame(function () { $modal.addClass('is-open'); });
+      var $first = $root.find('h2[tabindex], #start-audit').first();
+      setTimeout(function () { ($first[0] || $root[0]).focus({ preventScroll: true }); }, 60);
+      track('performance_audit_popup_open');
+    }
+
+    function closeModal() {
+      if (!inModal || $modal.prop('hidden')) return;
+      $modal.removeClass('is-open');
+      $('html').removeClass('audit-open');
+      setTimeout(function () { $modal.prop('hidden', true); }, 300);
+      if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+    }
+
+    if (inModal) {
+      // Any link to the audit page opens the popup instead (Ctrl/Cmd-click still opens the page)
+      $(document).on('click', 'a[href="audit.php"], a[href$="/audit.php"], a[href$="/performance-audit"]', function (e) {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        $('#navlinks').removeClass('open');
+        openModal();
+      });
+      $modal.on('click', '[data-audit-close]', closeModal);
+      $(document).on('keydown', function (e) {
+        if ($modal.prop('hidden')) return;
+        if (e.key === 'Escape') closeModal();
+        // Keep keyboard focus inside the popup
+        if (e.key === 'Tab') {
+          var $f = $modal.find('button, a[href], input, textarea, select').filter(':visible:not(:disabled)');
+          if (!$f.length) return;
+          var first = $f[0], last = $f[$f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+      if (location.hash === '#performance-audit') openModal();
+    }
 
     function el(tag, cls, text) {
       var $n = $('<' + tag + '>');
@@ -188,10 +250,11 @@
             el('p', 'eyebrow', 'Request received'),
             $h,
             el('p', '', "Your performance audit request has been received. I'll personally review your responses and be in touch with recommendations tailored to your business."),
-            el('a', 'btn', 'Return to homepage').attr('href', 'index.php')
+            inModal ? btn('Close', 'btn', closeModal) : el('a', 'btn', 'Return to homepage').attr('href', 'index.php')
           );
           $h.trigger('focus');
           pending = false;
+          finished = true;
         }).fail(function (xhr) {
           fail(xhr.responseJSON && xhr.responseJSON.message);
         });
@@ -226,7 +289,7 @@
       // Back / Continue / Skip
       var $controls = el('div', 'controls').append(btn('← Back', 'back', function () {
         if (pending) return;
-        if (step === 0) { location.reload(); return; }
+        if (step === 0) { showIntro(); return; }
         step--;
         render(true);
       }));
@@ -245,11 +308,13 @@
 
       if (focus) {
         $heading[0].focus({ preventScroll: true });
-        if ($root[0].getBoundingClientRect().top < 0) $root[0].scrollIntoView({ block: 'start' });
+        if (inModal) $modal.find('.audit-modal-scroll').scrollTop(0);
+        else if ($root[0].getBoundingClientRect().top < 0) $root[0].scrollIntoView({ block: 'start' });
       }
     }
 
-    $('#start-audit').on('click', function () {
+    // Delegated, because the start screen is put back by showIntro()/resetAudit()
+    $root.on('click', '#start-audit', function () {
       track('performance_audit_start');
       render(true);
     });
