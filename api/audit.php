@@ -1,7 +1,7 @@
 <?php
 /**
  * POST api/audit.php
- * Receives the 9-question performance audit (JSON), validates it,
+ * Receives the 6-question performance audit (JSON), validates it,
  * saves it to MySQL, then emails the owner and the visitor.
  * Always answers JSON: { ok: true, id } or { ok: false, message }.
  */
@@ -55,10 +55,15 @@ $contact = is_array($body['contact'] ?? null) ? $body['contact'] : [];
 $answers = is_array($body['answers'] ?? null) ? $body['answers'] : [];
 $attrib  = is_array($body['attribution'] ?? null) ? $body['attribution'] : [];
 
-$name  = $str($contact['name'] ?? '', 120);
-$email = $str($contact['email'] ?? '', 254);
-$phone = $str($contact['phone'] ?? '', 60);
-if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) respond(400, $bad);
+$name     = $str($contact['name'] ?? '', 120);
+$business = $str($contact['business'] ?? '', 200);
+$email    = $str($contact['email'] ?? '', 254);
+$phone    = $str($contact['phone'] ?? '', 60);
+if ($name === '' || $business === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) respond(400, $bad);
+// Phone: digits, spaces, + ( ) - only, with at least 8 digits
+if (!preg_match('/^[0-9+()\s-]+$/', $phone) || strlen(preg_replace('/\D/', '', $phone)) < 8) {
+    respond(400, ['ok' => false, 'message' => 'Please enter a valid phone number.']);
+}
 
 $questions = require dirname(__DIR__) . '/includes/questions.php';
 $clean = [];
@@ -71,9 +76,10 @@ foreach ($questions as $key => $q) {
             if (!is_string($v) || !in_array($v, $q['options'], true)) respond(400, $bad);
             $list[] = $v;
         }
-        $clean[$key] = array_values(array_unique($list));
-    } elseif (isset($q['text'])) {
-        $clean[$key] = $str($value ?? '', $q['text']);
+        $list = array_values(array_unique($list));
+        // "I'm not actively marketing" / "I'm not sure" can't be combined with other answers
+        if (count($list) > 1 && array_intersect($list, $q['exclusive'] ?? [])) respond(400, $bad);
+        $clean[$key] = $list;
     } else {
         if (!is_string($value) || !in_array($value, $q['options'], true)) respond(400, $bad);
         $clean[$key] = $value;
@@ -92,17 +98,18 @@ try {
         respond(429, ['ok' => false, 'message' => 'Too many requests. Please try again later.']);
     }
 
+    ensure_audit_schema();
     $reference = uuid4();
     $stmt = db()->prepare(
         'INSERT INTO audit_leads
-         (reference, name, email, phone, business_type, objective, channels, budget, challenge, tracking, website, goals,
+         (reference, name, business_name, email, phone, business_type, objective, channels, budget, challenge, tracking, website, goals,
           landing_page, referrer, utm_source, utm_medium, utm_campaign, utm_content, utm_term, ip_hash)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
     );
     $stmt->execute([
-        $reference, $name, $email, $phone,
+        $reference, $name, $business, $email, $phone,
         $clean['business_type'], $clean['objective'], json_encode($clean['channels'], JSON_UNESCAPED_UNICODE),
-        $clean['budget'], $clean['challenge'], $clean['tracking'], $clean['website'], $clean['goals'],
+        '', $clean['challenge'], '', '', '', // budget, tracking, website, goals: questions from the old 9-question audit
         $attribution['landing_page'], $attribution['referrer'], $attribution['utm_source'], $attribution['utm_medium'],
         $attribution['utm_campaign'], $attribution['utm_content'], $attribution['utm_term'], client_ip_hash(),
     ]);
@@ -124,17 +131,18 @@ foreach ($attribution as $k => $v) if ($v !== '') $attrLines[] = $k . ': ' . $v;
 
 $ownerText = "New performance audit request\n"
     . "Reference: $reference\n\n"
-    . "Name: $name\nEmail: $email\nPhone: " . ($phone !== '' ? $phone : 'Not provided') . "\n\n"
+    . "Name: $name\nBusiness: $business\nEmail: $email\nPhone: $phone\n\n"
     . implode("\n", $lines) . "\n\n"
     . "Attribution:\n" . ($attrLines ? implode("\n", $attrLines) : 'None') . "\n";
 
 $first = preg_split('/\s+/', $name)[0];
 $visitorText = "Hi $first,\n\n"
-    . "Thanks for requesting your free performance audit. I've received your responses and will personally review your information to identify potential opportunities for improvement. I'll be in touch with my recommendations.\n\n"
-    . "Thanks,\nHans Wickramasinghe\nDigital Marketing Consultant\n";
+    . "Thanks for telling me about your business.\n\n"
+    . "I'll review your information to better understand your business, current marketing activities and potential opportunities. I'll be in touch to discuss what could work better for you.\n\n"
+    . "Hans Wickramasinghe\nCEO & Chief Strategist, Hans Digital\n";
 
-$sentOwner   = send_mail((string) config('mail_to'), 'New performance audit request: ' . $name, $ownerText, $email);
-$sentVisitor = send_mail($email, 'Your Performance Audit Request | Hans', $visitorText, (string) config('mail_to'));
+$sentOwner   = send_mail((string) config('mail_to'), 'New performance audit request: ' . $name . ' (' . $business . ')', $ownerText, $email);
+$sentVisitor = send_mail($email, 'Your Free Performance Audit | Hans Digital', $visitorText, (string) config('mail_to'));
 
 if ($sentOwner && $sentVisitor) {
     db()->prepare('UPDATE audit_leads SET email_sent = 1 WHERE id = ?')->execute([$leadId]);

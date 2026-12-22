@@ -26,6 +26,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     }
 }
 
+ensure_audit_schema();
 $q = db()->prepare('SELECT * FROM audit_leads WHERE id = ?');
 $q->execute([$id]);
 $lead = $q->fetch();
@@ -60,6 +61,7 @@ $mailto = 'mailto:' . rawurlencode($lead['email'])
     <section class="a-card">
       <h2>Contact</h2>
       <dl class="a-dl">
+        <?php if (($lead['business_name'] ?? '') !== ''): ?><dt>Business</dt><dd><strong><?= e($lead['business_name']) ?></strong></dd><?php endif; ?>
         <dt>Email</dt><dd><a class="a-link" href="mailto:<?= e($lead['email']) ?>"><?= e($lead['email']) ?></a></dd>
         <dt>Phone</dt><dd><?= $lead['phone'] !== '' ? '<a class="a-link" href="tel:' . e(preg_replace('/[^0-9+]/', '', $lead['phone'])) . '">' . e($lead['phone']) . '</a>' : '<span class="a-muted">Not provided</span>' ?></dd>
         <dt>Emails</dt><dd><?= $lead['email_sent'] ? 'Notification and acknowledgement sent' : '<span class="a-warn">Not sent — reply to this lead manually</span>' ?></dd>
@@ -74,11 +76,6 @@ $mailto = 'mailto:' . rawurlencode($lead['email'])
           <dd>
             <?php if ($key === 'channels'): ?>
               <span class="a-chips"><?php foreach ($channels as $c): ?><span><?= e($c) ?></span><?php endforeach; ?></span>
-            <?php elseif ($key === 'website' && $lead['website'] !== ''): ?>
-              <?php foreach (preg_split('/[\s,]+/', $lead['website']) as $part): if ($part === '') continue; ?>
-                <?php $url = preg_match('~^https?://~i', $part) ? $part : 'https://' . $part; ?>
-                <?php if (filter_var($url, FILTER_VALIDATE_URL)): ?><a class="a-link" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($part) ?> ↗</a><br><?php else: ?><?= e($part) ?><br><?php endif; ?>
-              <?php endforeach; ?>
             <?php elseif (($lead[$key] ?? '') === '' || $lead[$key] === null): ?>
               <span class="a-muted">Skipped</span>
             <?php else: ?>
@@ -88,6 +85,27 @@ $mailto = 'mailto:' . rawurlencode($lead['email'])
         <?php endforeach; ?>
       </dl>
     </section>
+
+    <?php // Leads from the old 9-question audit also have these answers
+    $old = array_filter(['budget' => 'Monthly ad spend', 'tracking' => 'Confidence in data', 'website' => 'Website / social links', 'goals' => 'Goals (3–6 months)'], fn($k) => trim((string) ($lead[$k] ?? '')) !== '', ARRAY_FILTER_USE_KEY);
+    if ($old): ?>
+    <section class="a-card">
+      <h2>Earlier audit questions</h2>
+      <dl class="a-dl">
+        <?php foreach ($old as $key => $label): ?>
+          <dt><?= e($label) ?></dt>
+          <dd>
+            <?php if ($key === 'website'): ?>
+              <?php foreach (preg_split('/[\s,]+/', $lead['website']) as $part): if ($part === '') continue; ?>
+                <?php $url = preg_match('~^https?://~i', $part) ? $part : 'https://' . $part; ?>
+                <?php if (filter_var($url, FILTER_VALIDATE_URL)): ?><a class="a-link" href="<?= e($url) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($part) ?> ↗</a><br><?php else: ?><?= e($part) ?><br><?php endif; ?>
+              <?php endforeach; ?>
+            <?php else: ?><?= nl2br(e($lead[$key])) ?><?php endif; ?>
+          </dd>
+        <?php endforeach; ?>
+      </dl>
+    </section>
+    <?php endif; ?>
   </div>
 
   <div class="a-col">

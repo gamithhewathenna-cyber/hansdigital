@@ -20,7 +20,8 @@ $byStatus = array_fill_keys(array_keys(status_labels()), 0);
 foreach ($pdo->query('SELECT status, COUNT(*) n FROM audit_leads GROUP BY status') as $r) $byStatus[$r['status']] = (int) $r['n'];
 $totalLeads = max(1, array_sum($byStatus));
 
-$recent = $pdo->query('SELECT id, name, email, business_type, status, created_at FROM audit_leads ORDER BY created_at DESC, id DESC LIMIT 6')->fetchAll();
+ensure_audit_schema();
+$recent = $pdo->query('SELECT id, name, business_name, email, business_type, status, created_at FROM audit_leads ORDER BY created_at DESC, id DESC LIMIT 6')->fetchAll();
 
 $s = settings();
 $building = under_construction();
@@ -68,7 +69,7 @@ $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good
           <li>
             <a href="lead.php?id=<?= (int) $r['id'] ?>">
               <span class="a-avatar"><?= e(strtoupper(mb_substr($r['name'], 0, 1))) ?></span>
-              <span class="a-list-main"><strong><?= e($r['name']) ?></strong><small><?= e($r['business_type']) ?> · <?= e(local_time($r['created_at'], 'j M, g:i a')) ?></small></span>
+              <span class="a-list-main"><strong><?= e($r['name']) ?></strong><small><?= e($r['business_name'] !== '' ? $r['business_name'] : $r['business_type']) ?> · <?= e(local_time($r['created_at'], 'j M, g:i a')) ?></small></span>
               <?= status_badge($r['status']) ?>
             </a>
           </li>

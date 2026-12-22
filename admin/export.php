@@ -12,19 +12,20 @@ $where = [];
 $args = [];
 if ($status !== '') { $where[] = 'status = ?'; $args[] = $status; }
 if ($search !== '') {
-    $where[] = '(name LIKE ? OR email LIKE ? OR phone LIKE ? OR business_type LIKE ? OR website LIKE ?)';
+    $where[] = '(name LIKE ? OR business_name LIKE ? OR email LIKE ? OR phone LIKE ? OR business_type LIKE ? OR website LIKE ?)';
     $like = '%' . addcslashes($search, '%_\\') . '%';
-    array_push($args, $like, $like, $like, $like, $like);
+    array_push($args, $like, $like, $like, $like, $like, $like);
 }
 $sql = 'SELECT * FROM audit_leads ' . ($where ? 'WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY created_at DESC';
+ensure_audit_schema();
 $q = db()->prepare($sql);
 $q->execute($args);
 
 $cols = [
     'created_at' => 'Date (' . config('timezone') . ')', 'reference' => 'Reference', 'status' => 'Status',
-    'name' => 'Name', 'email' => 'Email', 'phone' => 'Phone',
-    'business_type' => 'Business type', 'objective' => 'Objective', 'channels' => 'Channels', 'budget' => 'Monthly ad spend',
-    'challenge' => 'Challenge', 'tracking' => 'Data confidence', 'website' => 'Website', 'goals' => 'Goals',
+    'name' => 'Name', 'business_name' => 'Business name', 'email' => 'Email', 'phone' => 'Phone',
+    'business_type' => 'Business type', 'objective' => 'Objective', 'channels' => 'Channels', 'budget' => 'Monthly ad spend (old audit)',
+    'challenge' => 'Challenge', 'tracking' => 'Data confidence (old audit)', 'website' => 'Website (old audit)', 'goals' => 'Goals (old audit)',
     'notes' => 'Notes', 'landing_page' => 'Landing page', 'referrer' => 'Referrer',
     'utm_source' => 'UTM source', 'utm_medium' => 'UTM medium', 'utm_campaign' => 'UTM campaign',
     'utm_content' => 'UTM content', 'utm_term' => 'UTM term',

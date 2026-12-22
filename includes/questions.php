@@ -1,34 +1,27 @@
 <?php
 /**
- * The 9-question audit. Must match the options in js/audit.js.
- * The server only accepts these exact answers for questions 1–6.
+ * The 6-question audit. Questions 1–4 must match the options in js/audit.js:
+ * the server only accepts these exact answers. Questions 5–6 are the
+ * contact details (name, business name, email, phone).
  */
 return [
     'business_type' => ['label' => 'Business type', 'options' => [
-        'Local service business', 'Retail or ecommerce', 'Professional services', 'Hospitality or tourism',
-        'Healthcare or wellness', 'Education or training', 'Tech startup', 'Charity or not for profit', 'Sports club', 'Other',
+        'Local service business or tradie', 'Retail or ecommerce', 'Restaurant or hospitality', 'Professional services',
+        'Startup or technology business', 'Charity or sports club', 'Other',
     ]],
-    'objective' => ['label' => 'Main objective', 'options' => [
-        'Generate more enquiries or calls', 'Increase online sales', 'Increase bookings or store visits',
-        'Build brand awareness', 'Improve Google and AI visibility', 'Improve existing marketing performance', 'Not sure yet',
+    'objective' => ['label' => 'What they want to achieve', 'options' => [
+        'More calls and enquiries', 'More sales or bookings', 'Greater brand awareness',
+        'Better visibility on Google and AI search', 'Better returns from advertising',
     ]],
-    'channels' => ['label' => 'Current channels', 'multi' => true, 'options' => [
-        'Google Ads', 'Facebook and Instagram Ads', 'LinkedIn Ads', 'TikTok Ads', 'Spotify Ads',
-        'SEO and organic search', 'Organic social media', 'Not currently doing digital marketing', 'Other',
-    ]],
-    'budget' => ['label' => 'Monthly ad spend (AUD)', 'options' => [
-        'Not currently spending', 'Under $500', '$500 to $1,499', '$1,500 to $2,999', '$3,000 to $4,999',
-        '$5,000 to $9,999', '$10,000 or more', 'Prefer to discuss',
+    'channels' => ['label' => 'Current marketing', 'multi' => true, 'exclusive' => [
+        "I'm not actively marketing my business", "I'm not sure",
+    ], 'options' => [
+        'Google Ads', 'Facebook or Instagram Ads', 'SEO and organic search', 'Social media content',
+        'Word of mouth and referrals', "I'm not actively marketing my business", "I'm not sure",
     ]],
     'challenge' => ['label' => 'Biggest challenge', 'options' => [
-        'Not getting enough enquiries or sales', 'Advertising costs are too high', 'Getting poor quality leads',
-        'Website visitors are not converting', 'Competitors are more visible', 'Not sure what is working',
-        "Don't know where to start", 'Other',
+        "I'm not reaching enough potential customers", "I'm getting clicks but not enough enquiries",
+        "My enquiries aren't turning into sales", "I'm spending money without knowing what works",
+        'My competitors are more visible online', "I don't know where to start",
     ]],
-    'tracking' => ['label' => 'Confidence in data', 'options' => [
-        'Very confident. I track leads, sales and costs.', 'Somewhat confident. I track basic results.',
-        "I receive reports but don't fully understand them.", "I don't have proper conversion tracking.", "I'm not sure.",
-    ]],
-    'website' => ['label' => 'Website / social links', 'text' => 1000],
-    'goals'   => ['label' => 'Goals (3–6 months)', 'text' => 3000],
 ];

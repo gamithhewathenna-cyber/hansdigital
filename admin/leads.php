@@ -16,15 +16,16 @@ function lead_filters(string $status, string $search): array
     $args = [];
     if ($status !== '') { $where[] = 'status = ?'; $args[] = $status; }
     if ($search !== '') {
-        $where[] = '(name LIKE ? OR email LIKE ? OR phone LIKE ? OR business_type LIKE ? OR website LIKE ?)';
+        $where[] = '(name LIKE ? OR business_name LIKE ? OR email LIKE ? OR phone LIKE ? OR business_type LIKE ? OR website LIKE ?)';
         $like = '%' . addcslashes($search, '%_\\') . '%';
-        array_push($args, $like, $like, $like, $like, $like);
+        array_push($args, $like, $like, $like, $like, $like, $like);
     }
     return [$where ? 'WHERE ' . implode(' AND ', $where) : '', $args];
 }
 
 admin_header('Leads', 'leads', $user);
 if (!db_ready_or_message()) { admin_footer(); exit; }
+ensure_audit_schema();
 
 $pdo = db();
 $stats = $pdo->query(
@@ -43,7 +44,7 @@ $pages = max(1, (int) ceil($total / $perPage));
 $pageNo = min($pageNo, $pages);
 
 $list = $pdo->prepare(
-    "SELECT id, name, email, phone, business_type, budget, status, email_sent, created_at
+    "SELECT id, name, business_name, email, phone, business_type, objective, status, email_sent, created_at
      FROM audit_leads $whereSql ORDER BY created_at DESC, id DESC LIMIT $perPage OFFSET " . (($pageNo - 1) * $perPage)
 );
 $list->execute($args);
@@ -64,7 +65,7 @@ $qs = fn(array $extra) => '?' . http_build_query(array_filter(array_merge(['stat
 </div>
 
 <form class="a-filters" method="get">
-  <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search name, email, phone, business or website" aria-label="Search leads">
+  <input type="search" name="q" value="<?= e($search) ?>" placeholder="Search name, business, email or phone" aria-label="Search leads">
   <select name="status" aria-label="Filter by status">
     <option value="">All statuses</option>
     <?php foreach ($labels as $k => $v): ?><option value="<?= e($k) ?>"<?= $k === $status ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
@@ -81,15 +82,15 @@ $qs = fn(array $extra) => '?' . http_build_query(array_filter(array_merge(['stat
 <?php else: ?>
   <div class="a-table-wrap">
     <table class="a-table">
-      <thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Business</th><th>Ad spend</th><th>Status</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Name</th><th>Contact</th><th>Business</th><th>Wants</th><th>Status</th><th></th></tr></thead>
       <tbody>
       <?php foreach ($rows as $r): ?>
         <tr>
           <td data-l="Date"><?= e(local_time($r['created_at'], 'j M Y')) ?><small><?= e(local_time($r['created_at'], 'g:i a')) ?></small></td>
           <td data-l="Name"><a class="a-strong" href="lead.php?id=<?= (int) $r['id'] ?>"><?= e($r['name']) ?></a></td>
           <td data-l="Contact"><?= e($r['email']) ?><?php if ($r['phone'] !== ''): ?><small><?= e($r['phone']) ?></small><?php endif; ?></td>
-          <td data-l="Business"><?= e($r['business_type']) ?></td>
-          <td data-l="Ad spend"><?= e($r['budget']) ?></td>
+          <td data-l="Business"><?= $r['business_name'] !== '' ? e($r['business_name']) . '<small>' . e($r['business_type']) . '</small>' : e($r['business_type']) ?></td>
+          <td data-l="Wants"><?= e($r['objective']) ?></td>
           <td data-l="Status"><?= status_badge($r['status']) ?><?php if (!$r['email_sent']): ?><small class="a-warn" title="The notification or acknowledgement email could not be sent">Email not sent</small><?php endif; ?></td>
           <td><a class="a-go" href="lead.php?id=<?= (int) $r['id'] ?>" aria-label="Open lead">→</a></td>
         </tr>

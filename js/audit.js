@@ -1,4 +1,5 @@
-/* Performance Audit — 9-question flow (jQuery version) */
+/* Performance Audit: 6-question flow (jQuery version).
+   Questions 1–4 must match includes/questions.php (the server only accepts those answers). */
 (function ($) {
   'use strict';
 
@@ -7,25 +8,36 @@
     if (!$root.length) return;
 
     var cfg = window.SITE_CONFIG || {};
+    var ONE = 'Select the most relevant answer.';
 
-    // [id, question, options (null = text field), helper text]
     var qs = [
-      ['business_type', 'What type of business do you operate?', ['Local service business', 'Retail or ecommerce', 'Professional services', 'Hospitality or tourism', 'Healthcare or wellness', 'Education or training', 'Tech startup', 'Charity or not for profit', 'Sports club', 'Other']],
-      ['objective', 'What is your main marketing objective?', ['Generate more enquiries or calls', 'Increase online sales', 'Increase bookings or store visits', 'Build brand awareness', 'Improve Google and AI visibility', 'Improve existing marketing performance', 'Not sure yet']],
-      ['channels', 'Where are you currently marketing your business?', ['Google Ads', 'Facebook and Instagram Ads', 'LinkedIn Ads', 'TikTok Ads', 'Spotify Ads', 'SEO and organic search', 'Organic social media', 'Not currently doing digital marketing', 'Other'], 'Select all that apply.'],
-      ['budget', 'What is your current monthly advertising investment?', ['Not currently spending', 'Under $500', '$500 to $1,499', '$1,500 to $2,999', '$3,000 to $4,999', '$5,000 to $9,999', '$10,000 or more', 'Prefer to discuss'], 'Advertising spend only, excluding management fees. All amounts in AUD.'],
-      ['challenge', 'What is your biggest marketing challenge?', ['Not getting enough enquiries or sales', 'Advertising costs are too high', 'Getting poor quality leads', 'Website visitors are not converting', 'Competitors are more visible', 'Not sure what is working', "Don't know where to start", 'Other']],
-      ['tracking', 'How confident are you in your marketing data?', ['Very confident. I track leads, sales and costs.', 'Somewhat confident. I track basic results.', "I receive reports but don't fully understand them.", "I don't have proper conversion tracking.", "I'm not sure."], 'Can you connect your marketing investment to actual business results?'],
-      ['website', 'Where can I find your business online?', null, 'Share your website or social media page so I can take a closer look. Optional.'],
-      ['goals', 'What would better marketing look like for your business?', null, 'Tell me what you would like to achieve over the next three to six months. Optional.'],
-      ['contact', 'Where should I send your performance audit?', null, "Thanks for telling me about your business. I'll personally review your answers and identify practical opportunities for improvement."]
+      { id: 'business_type', title: 'What type of business do you run?', help: ONE,
+        options: ['Local service business or tradie', 'Retail or ecommerce', 'Restaurant or hospitality', 'Professional services', 'Startup or technology business', 'Charity or sports club', 'Other'] },
+      { id: 'objective', title: 'What would you like your business to achieve?', help: ONE,
+        options: ['More calls and enquiries', 'More sales or bookings', 'Greater brand awareness', 'Better visibility on Google and AI search', 'Better returns from advertising'] },
+      { id: 'channels', title: 'How are you currently marketing your business?', help: 'Select all that apply.', multi: true,
+        options: ['Google Ads', 'Facebook or Instagram Ads', 'SEO and organic search', 'Social media content', 'Word of mouth and referrals', "I'm not actively marketing my business", "I'm not sure"],
+        // These two can't be combined with the other answers
+        exclusive: ["I'm not actively marketing my business", "I'm not sure"] },
+      { id: 'challenge', title: "What's your biggest marketing challenge right now?", help: ONE,
+        options: ["I'm not reaching enough potential customers", "I'm getting clicks but not enough enquiries", "My enquiries aren't turning into sales", "I'm spending money without knowing what works", 'My competitors are more visible online', "I don't know where to start"] },
+      { id: 'about', title: 'Tell me a little about yourself.',
+        fields: [
+          { key: 'name', label: 'Full name', placeholder: 'Your full name', type: 'text', auto: 'name', max: 120 },
+          { key: 'business', label: 'Business name', placeholder: 'Your business name', type: 'text', auto: 'organization', max: 200 }
+        ] },
+      { id: 'contact', title: 'Where can I reach you?', final: true,
+        fields: [
+          { key: 'email', label: 'Email address', placeholder: 'Your email address', type: 'email', auto: 'email', max: 254 },
+          { key: 'phone', label: 'Phone number', placeholder: 'Your phone number', type: 'tel', auto: 'tel', max: 60 }
+        ] }
     ];
+    var TOTAL = qs.length;
+    var SEND_LABEL = 'Get My Free Performance Audit';
 
-    var NONE = 'Not currently doing digital marketing';
-    var SEND_LABEL = 'Send Me My Free Performance Audit ↗';
     var step = 0;
     var answers = {};
-    var contact = { name: '', email: '', phone: '' };
+    var contact = { name: '', business: '', email: '', phone: '' };
     var pending = false;
     var tracked = {};
     var finished = false;
@@ -36,13 +48,8 @@
     var introHtml = $root.html();
     var lastFocus = null;
 
-    function showIntro() {
-      $root.html(introHtml);
-      $root.find('#start-audit')[0].focus({ preventScroll: true });
-    }
-
     function resetAudit() {
-      step = 0; answers = {}; contact = { name: '', email: '', phone: '' };
+      step = 0; answers = {}; contact = { name: '', business: '', email: '', phone: '' };
       pending = false; tracked = {}; finished = false;
       $root.html(introHtml);
     }
@@ -105,7 +112,7 @@
     function record() {
       if (!tracked[step]) {
         tracked[step] = true;
-        track('performance_audit_question_completed', { question_number: step + 1, question_id: qs[step][0] });
+        track('performance_audit_question_completed', { question_number: step + 1, question_id: qs[step].id });
       }
     }
 
@@ -115,196 +122,191 @@
       render(true);
     }
 
-    // Question 8 helper text changes with earlier answers
-    function goalText() {
-      if (answers.challenge === 'Getting poor quality leads') return 'What would an ideal customer or qualified enquiry look like? (Optional)';
-      if (answers.challenge === 'Advertising costs are too high') return 'What would make your current marketing investment more worthwhile? (Optional)';
-      if (answers.objective === 'Improve Google and AI visibility' || answers.challenge === 'Competitors are more visible') return 'What products, services or locations would you like to be discovered for? (Optional)';
-      if (answers.business_type === 'Retail or ecommerce') return 'Are you looking to increase online sales, acquire customers or improve profitability? (Optional)';
-      if (answers.budget === 'Not currently spending') return 'How would you like to attract new customers over the next few months? (Optional)';
-      return qs[7][3];
+    function back() {
+      if (pending) return;
+      step--;
+      render(true);
     }
 
-    function renderOptions(id, title, options) {
-      var multi = step === 2;
-      var $group = el('div', 'options' + (multi ? ' multi' : '')).attr({ role: 'group', 'aria-label': title });
+    // Has the current question been answered?
+    function answered() {
+      var q = qs[step];
+      if (q.multi) return (answers[q.id] || []).length > 0;
+      return !!answers[q.id];
+    }
 
-      $.each(options, function (_, value) {
-        var selected = multi ? $.inArray(value, answers[id] || []) > -1 : answers[id] === value;
+    function renderOptions(q, $continue) {
+      var $group = el('div', 'options' + (q.multi ? ' multi' : '')).attr({ role: 'group', 'aria-label': q.title });
+
+      $.each(q.options, function (_, value) {
+        var selected = q.multi ? $.inArray(value, answers[q.id] || []) > -1 : answers[q.id] === value;
         var $b = btn('', 'option' + (selected ? ' selected' : ''), function () {
-          if (multi) {
-            var old = answers[id] || [];
+          if (q.multi) {
+            var old = answers[q.id] || [];
             if ($.inArray(value, old) > -1) {
-              answers[id] = $.grep(old, function (x) { return x !== value; });
-            } else if (value === NONE) {
-              answers[id] = [NONE];
+              answers[q.id] = $.grep(old, function (x) { return x !== value; });
+            } else if ($.inArray(value, q.exclusive) > -1) {
+              answers[q.id] = [value];
             } else {
-              answers[id] = $.grep(old, function (x) { return x !== NONE; }).concat(value);
+              answers[q.id] = $.grep(old, function (x) { return $.inArray(x, q.exclusive) === -1; }).concat(value);
             }
-            render();
-            $root.find('.option').filter(function () { return $(this).data('value') === value; }).trigger('focus');
           } else {
-            answers[id] = value;
-            next();
+            answers[q.id] = value;
           }
+          // Update the buttons in place (keeps keyboard focus where it is)
+          $group.children('.option').each(function () {
+            var v = $(this).data('value');
+            var on = q.multi ? $.inArray(v, answers[q.id]) > -1 : answers[q.id] === v;
+            $(this).toggleClass('selected', on).attr('aria-pressed', String(on));
+          });
+          $continue.prop('disabled', !answered());
         });
         $b.attr({ 'data-value': value, 'aria-pressed': String(selected) }).data('value', value);
         $b.append(el('span', 'dot').attr('aria-hidden', 'true'), el('span', '', value));
-        if (!multi) $b.append(el('span', 'chevron', '›').attr('aria-hidden', 'true'));
         $group.append($b);
       });
 
       $root.append($group);
     }
 
-    function renderTextField(id) {
-      var isWebsite = step === 6;
-      var $input = el('textarea').attr({
-        id: id,
-        maxlength: isWebsite ? 1000 : 3000,
-        placeholder: isWebsite ? 'https://yourbusiness.com.au' : 'Tell me what you would like to achieve…'
-      }).val(answers[id] || '').on('input', function () { answers[id] = $(this).val(); });
-
-      $root.append(
-        el('div', 'field').append(
-          el('label', '', isWebsite ? 'Website or social media links' : 'Your goals').attr('for', id),
-          $input
-        )
-      );
+    function fieldsValid(q) {
+      var ok = true;
+      $.each(q.fields, function (_, f) { if ($.trim(contact[f.key]) === '') ok = false; });
+      return ok;
     }
 
-    function renderContactForm() {
-      var $form = el('form');
+    function validPhone(v) {
+      return /^[0-9+()\s-]+$/.test(v) && v.replace(/\D/g, '').length >= 8;
+    }
 
-      $.each([
-        ['name', 'Full name', 'text', true],
-        ['email', 'Email address', 'email', true],
-        ['phone', 'Phone number (optional)', 'tel', false]
-      ], function (_, f) {
-        var key = f[0];
-        var $i = el('input').attr({
-          id: key,
-          name: key,
-          type: f[2],
-          maxlength: key === 'name' ? 120 : key === 'email' ? 254 : 60,
-          autocomplete: key === 'phone' ? 'tel' : key
-        }).prop('required', f[3]).val(contact[key]).on('input', function () { contact[key] = $(this).val(); });
-        $form.append(el('div', 'field').append(el('label', '', f[1]).attr('for', key), $i));
-      });
-
-      // Spam honeypot (hidden from people)
-      var $honey = el('input').attr({ id: 'company_fax', tabindex: -1, autocomplete: 'off' });
-      $form.append(
-        el('div', 'sr-only').attr('aria-hidden', 'true').append(
-          el('label', '', 'Leave this field blank').attr('for', 'company_fax'),
-          $honey
-        )
+    function finish() {
+      track('generate_lead', { lead_type: 'performance_audit', form_name: 'performance_audit_form' });
+      var $h = el('h2', '', 'Thanks for telling me about your business.').attr('tabindex', -1);
+      var photo = typeof cfg.photo === 'string' && cfg.photo.indexOf('assets/uploads/') === 0 ? cfg.photo : '';
+      var $sign = el('div', 'audit-sign').append(
+        photo ? $('<img>', { src: photo, alt: '', width: 56, height: 56 }) : el('span', 'audit-sign-logo', 'HW').attr('aria-hidden', 'true'),
+        el('span').append(el('strong', '', 'Hans Wickramasinghe'), el('small', '', 'CEO & Chief Strategist, Hans Digital'))
       );
-
-      var $send = el('button', 'btn', SEND_LABEL).attr('type', 'submit');
-      var $note = el('p', 'privacy').append(
-        document.createTextNode('Your details will be used to respond to your request. Read the '),
-        el('a', '', 'Privacy Policy').attr({ href: 'privacy.php', target: '_blank', rel: 'noopener' }),
-        document.createTextNode(' for more information.')
+      var $talk = el('div', 'audit-talk').append(
+        el('h3', '', 'Prefer to talk things through?'),
+        el('p', '', "Alternatively, book a free discovery session with me. Let's discuss your business, your challenges and how I can help."),
+        $('<a>', { 'class': 'btn', href: 'booking.php' }).text('Book Your Free Discovery Session ').append(el('span', 'ic', '↗').attr('aria-hidden', 'true'))
+          .on('click', function () { track('book_a_call_click', { location: 'audit_thank_you' }); }),
+        el('p', 'audit-talk-note', 'No commitment. No obligation.')
       );
-      var $error = el('p', 'error').attr('role', 'alert');
-      $form.append($send, $note, $error);
+      $root.empty().addClass('is-done').append(
+        el('p', 'audit-done-badge').append(el('span', '', '✓').attr('aria-hidden', 'true'), document.createTextNode(' Request received')),
+        $h,
+        el('p', '', "I'll review your information to better understand your business, current marketing activities and potential opportunities. I'll be in touch to discuss what could work better for you."),
+        $sign,
+        $talk
+      );
+      if (inModal) $root.append(btn('Close', 'audit-close-link', closeModal));
+      $h.trigger('focus');
+      if (inModal) $modal.find('.audit-modal-scroll').scrollTop(0);
+      pending = false;
+      finished = true;
+    }
 
+    function submit($send, $error) {
+      if (pending) return;
       function fail(message) {
         $error.text(message || 'Unable to submit. Please try again.');
         $send.prop('disabled', false).text(SEND_LABEL);
         pending = false;
       }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($.trim(contact.email))) return fail('Please enter a valid email address.');
+      if (!validPhone($.trim(contact.phone))) return fail('Please enter a valid phone number.');
 
-      $form.on('submit', function (e) {
-        e.preventDefault();
-        if (pending) return;
-        pending = true;
-        $send.prop('disabled', true).text('Sending your request…');
-        $error.text('');
-        record();
-        track('performance_audit_complete');
+      pending = true;
+      $send.prop('disabled', true).text('Sending…');
+      $error.text('');
+      record();
+      track('performance_audit_complete');
 
-        if (!cfg.auditEndpoint) {
-          fail('The audit submission service is not configured yet. Your answers are still here.');
-          return;
-        }
+      if (!cfg.auditEndpoint) return fail('The audit submission service is not configured yet. Your answers are still here.');
 
-        $.ajax({
-          url: cfg.auditEndpoint,
-          method: 'POST',
-          contentType: 'application/json',
-          dataType: 'json',
-          data: JSON.stringify({
-            answers: answers,
-            contact: contact,
-            attribution: getAttribution(),
-            company_fax: $honey.val()
-          })
-        }).done(function (data) {
-          if (!data || !data.ok) return fail(data && data.message);
-          track('generate_lead', { lead_type: 'performance_audit', form_name: 'performance_audit_form' });
-          var first = $.trim(contact.name).split(/\s+/)[0];
-          var $h = el('h2', '', 'Thanks, ' + first + '!').attr('tabindex', -1);
-          $root.empty().append(
-            el('p', 'eyebrow', 'Request received'),
-            $h,
-            el('p', '', "Your performance audit request has been received. I'll personally review your responses and be in touch with recommendations tailored to your business."),
-            inModal ? btn('Close', 'btn', closeModal) : el('a', 'btn', 'Return to homepage').attr('href', 'index.php')
-          );
-          $h.trigger('focus');
-          pending = false;
-          finished = true;
-        }).fail(function (xhr) {
-          fail(xhr.responseJSON && xhr.responseJSON.message);
-        });
+      $.ajax({
+        url: cfg.auditEndpoint,
+        method: 'POST',
+        contentType: 'application/json',
+        dataType: 'json',
+        data: JSON.stringify({
+          answers: answers,
+          contact: { name: $.trim(contact.name), business: $.trim(contact.business), email: $.trim(contact.email), phone: $.trim(contact.phone) },
+          attribution: getAttribution(),
+          company_fax: $root.find('#company_fax').val() || ''
+        })
+      }).done(function (data) {
+        if (!data || !data.ok) return fail(data && data.message);
+        finish();
+      }).fail(function (xhr) {
+        fail(xhr.responseJSON && xhr.responseJSON.message);
       });
-
-      $root.append($form);
     }
 
     function render(focus) {
       var q = qs[step];
-      var id = q[0], title = q[1], options = q[2], description = q[3];
+      $root.empty().removeClass('is-done');
 
-      $root.empty();
-
-      var $meta = el('div', 'progress-meta').append(el('span', '', 'Your performance audit'), el('span', '', (step + 1) + ' of 9'));
+      var $meta = el('div', 'progress-meta').append(el('span', '', 'Free Digital Performance Audit'), el('span', '', 'Question ' + (step + 1) + ' of ' + TOTAL));
       var $bar = el('div', 'progress').attr({
         role: 'progressbar',
         'aria-label': 'Question progress',
         'aria-valuemin': '0',
-        'aria-valuemax': '9',
+        'aria-valuemax': String(TOTAL),
         'aria-valuenow': String(step + 1)
-      }).append(el('div').css('width', ((step + 1) / 9 * 100) + '%'));
-      var $heading = el('h2', '', title).attr('tabindex', -1);
-
+      }).append(el('div').css('width', ((step + 1) / TOTAL * 100) + '%'));
+      var $heading = el('h2', '', q.title).attr('tabindex', -1);
       $root.append($meta, $bar, $heading);
-      if (description) $root.append(el('p', '', step === 7 ? goalText() : description));
+      if (q.help) $root.append(el('p', 'audit-help', q.help));
 
-      if (options) renderOptions(id, title, options);
-      else if (step < 8) renderTextField(id);
-      else renderContactForm();
+      var $controls = el('div', 'controls' + (step === 0 ? ' first' : ''));
+      if (step > 0) $controls.append(btn('← Back', 'back', back));
 
-      // Back / Continue / Skip
-      var $controls = el('div', 'controls').append(btn('← Back', 'back', function () {
-        if (pending) return;
-        if (step === 0) { showIntro(); return; }
-        step--;
-        render(true);
-      }));
+      if (q.options) {
+        var $continue = btn('Continue →', 'btn', next).prop('disabled', !answered());
+        renderOptions(q, $continue);
+        $controls.append($continue);
+        $root.append($controls);
+      } else {
+        // Text fields (questions 5 and 6): a real form so Enter works
+        var $form = el('form').attr('novalidate', true);
+        $.each(q.fields, function (_, f) {
+          var $i = el('input').attr({
+            id: 'audit-' + f.key, name: f.key, type: f.type, maxlength: f.max,
+            placeholder: f.placeholder, autocomplete: f.auto, required: true
+          }).val(contact[f.key]).on('input', function () {
+            contact[f.key] = $(this).val();
+            $submit.prop('disabled', !fieldsValid(q));
+          });
+          $form.append(el('div', 'field').append(el('label', '', f.label).attr('for', 'audit-' + f.key), $i));
+        });
 
-      if (step === 2) {
-        $controls.append(btn('Continue →', 'btn', next).prop('disabled', !(answers[id] || []).length));
-      } else if (step === 6 || step === 7) {
-        $controls.append(
-          el('div').css({ display: 'flex', gap: '18px' }).append(
-            btn('Skip', 'skip', function () { answers[id] = ''; next(); }),
-            btn('Continue →', 'btn', next)
-          )
-        );
+        var $error = el('p', 'error').attr('role', 'alert');
+        var $submit = el('button', 'btn', q.final ? SEND_LABEL : 'Continue →').attr('type', 'submit').prop('disabled', !fieldsValid(q));
+
+        if (q.final) {
+          // Spam honeypot (hidden from people)
+          $form.append(el('div', 'sr-only').attr('aria-hidden', 'true').append(
+            el('label', '', 'Leave this field blank').attr('for', 'company_fax'),
+            el('input').attr({ id: 'company_fax', tabindex: -1, autocomplete: 'off' })
+          ));
+          $form.append(el('p', 'privacy').append(
+            document.createTextNode('Your details will be used to contact you about your free performance audit. '),
+            el('a', '', 'Privacy Policy').attr({ href: 'privacy.php', target: '_blank', rel: 'noopener' })
+          ));
+        }
+        $controls.append($submit);
+        $form.append($controls, $error);
+        $form.on('submit', function (e) {
+          e.preventDefault();
+          if (!fieldsValid(q)) { $error.text('Please fill in both fields.'); return; }
+          if (q.final) submit($submit, $error);
+          else next();
+        });
+        $root.append($form);
       }
-      $root.append($controls);
 
       if (focus) {
         $heading[0].focus({ preventScroll: true });

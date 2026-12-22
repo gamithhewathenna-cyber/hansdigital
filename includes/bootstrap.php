@@ -309,4 +309,24 @@ function send_mail(string $to, string $subject, string $body, string $replyTo = 
     return $ok;
 }
 
+/**
+ * Adds the business_name column to audit_leads (6-question audit) if the
+ * database was created before it existed. Runs the check once per request.
+ */
+function ensure_audit_schema(): void
+{
+    static $done = false;
+    if ($done) return;
+    $done = true;
+    try {
+        db()->query('SELECT business_name FROM audit_leads LIMIT 0');
+    } catch (Throwable $t) {
+        try {
+            db()->exec("ALTER TABLE audit_leads ADD COLUMN business_name VARCHAR(200) NOT NULL DEFAULT '' AFTER phone");
+        } catch (Throwable $t2) {
+            error_log('Could not add business_name column: ' . $t2->getMessage());
+        }
+    }
+}
+
 require __DIR__ . '/content.php';
