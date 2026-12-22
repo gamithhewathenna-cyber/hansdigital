@@ -181,33 +181,49 @@ function save_settings(array $values): void
  */
 function photo_from_request(string $current, array &$errors): string
 {
-    $photo = !empty($_POST['remove_photo']) ? '' : $current;
-    $file = $_FILES['photo'] ?? null;
-    if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return $photo;
+    return image_from_request('photo', 'remove_photo', $current, $errors, 'hans', 'The photo');
+}
+
+/**
+ * Generic image upload: $input is the file field, $removeKey the "remove"
+ * tick box. JPG, PNG or WebP up to 5 MB, checked by its real content and
+ * saved under a random name in assets/uploads.
+ */
+function image_from_request(string $input, string $removeKey, string $current, array &$errors, string $prefix = 'img', string $what = 'The image'): string
+{
+    $keep = !empty($_POST[$removeKey]) ? '' : $current;
+    $file = $_FILES[$input] ?? null;
+    if (!$file || !is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return $keep;
 
     $types = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        $errors[] = 'The photo could not be uploaded (it may be larger than your server allows).';
+        $errors[] = $what . ' could not be uploaded (it may be larger than your server allows).';
         return $current;
     }
     if ($file['size'] > 5 * 1024 * 1024) {
-        $errors[] = 'The photo must be 5 MB or smaller.';
+        $errors[] = $what . ' must be 5 MB or smaller.';
         return $current;
     }
     $info = @getimagesize($file['tmp_name']);
     if (!$info || !isset($types[$info['mime']])) {
-        $errors[] = 'The photo must be a JPG, PNG or WebP image.';
+        $errors[] = $what . ' must be a JPG, PNG or WebP image.';
         return $current;
     }
-    $name = 'hans-' . bin2hex(random_bytes(6)) . '.' . $types[$info['mime']];
+    $name = $prefix . '-' . bin2hex(random_bytes(6)) . '.' . $types[$info['mime']];
     $dir = APP_ROOT . '/assets/uploads';
     if (!is_dir($dir)) @mkdir($dir, 0755, true);
     if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
-        $errors[] = 'The photo could not be saved. Check that assets/uploads is writable (permissions 755).';
+        $errors[] = $what . ' could not be saved. Check that assets/uploads is writable (permissions 755).';
         return $current;
     }
     @chmod($dir . '/' . $name, 0644);
     return 'assets/uploads/' . $name;
+}
+
+/** Deletes an uploaded file (only ever inside assets/uploads). */
+function delete_upload(string $path): void
+{
+    if (str_starts_with($path, 'assets/uploads/')) @unlink(APP_ROOT . '/assets/uploads/' . basename($path));
 }
 
 /** Saves the photo setting and deletes the old file if it was replaced. */
@@ -215,7 +231,7 @@ function save_photo(string $old, string $new): void
 {
     if ($old === $new) return;
     save_settings(['photo' => $new]);
-    if (str_starts_with($old, 'assets/uploads/')) @unlink(APP_ROOT . '/assets/uploads/' . basename($old));
+    delete_upload($old);
 }
 
 function csrf_token(): string

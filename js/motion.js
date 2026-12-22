@@ -27,7 +27,8 @@
     ['.problem', .08], ['.acc-item', .08], ['.about-photo', 0], ['.cred', .06], ['.about-lead, .creds-title, .about-copy > p', .05],
     ['.result-card', .08], ['.sec-foot', 0], ['.ai-chat', 0], ['.ai-bubble', .25], ['.ai-copy > *', .06], ['.ai-checks li', .06], ['.quote-card', .1],
     ['.stats > div', .1], ['.brand-tile', .04], ['.step', .12], ['.cta .btn', 0],
-    ['.page-head > *', .1], ['.booking-grid > *', .12], ['.legal > *', .03]
+    ['.page-head > *', .1], ['.booking-grid > *', .12], ['.legal > *', .03],
+    ['.wwd-media', 0], ['.wwd-copy > *', .08], ['.wwd-services li', .08], ['.wwd-connected h2, .wwd-flow', .1], ['.wwd-partner-intro > *', .08], ['.wwd-team > *', .1], ['.wwd-closing h2', 0]
   ];
   var items = [];
   groups.forEach(function (g) {
@@ -152,7 +153,7 @@
   });
 
   /* ---------- 3D tilt cards ---------- */
-  document.querySelectorAll('.step, .about-photo, .brand-tile, .panel, .result-card, .quote-card').forEach(function (card) {
+  document.querySelectorAll('.step, .about-photo, .brand-tile, .panel, .result-card, .quote-card, .wwd-team-card').forEach(function (card) {
     var max = card.classList.contains('brand-tile') ? 10 : 7;
     card.classList.add('tilt');
     card.addEventListener('mousemove', function (e) {

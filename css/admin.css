@@ -233,3 +233,9 @@ html[data-theme='dark'] .a-bar, html[data-theme='dark'] .a-status:not(.warn) { b
 .a-rep-item .a-form input:not([type='checkbox']), .a-rep-item .a-form textarea { background: var(--white); }
 .a-rep [data-add] { justify-self: start; }
 @media (max-width: 1100px) { .a-editor { grid-template-columns: 1fr; } .a-sticky { position: static; } }
+
+/* Page pictures (image fields) */
+.a-image-field { display: grid; gap: 4px; padding: 18px; border: 1px dashed var(--line, #ddd8ca); border-radius: 18px; }
+.a-image-field .a-rep-label { margin: 0; }
+.a-photo.a-photo-wide { width: 100%; max-width: 420px; aspect-ratio: 4 / 3; border-radius: 18px; position: relative; margin: 10px 0 8px; }
+.a-photo-tag { position: absolute; left: 10px; bottom: 10px; background: rgba(25, 17, 11, .85); color: #f5f3e8; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }

@@ -7,7 +7,7 @@
   <p>Brisbane based. Working with businesses across Australia.</p>
  </div>
  <div class="foot-cols">
-  <div class="footlinks"><a href="index.php">Home</a><a href="index.php#about">About</a><a href="audit.php">Performance Audit</a><a href="booking.php">Book a Call</a><a href="privacy.php">Privacy</a></div>
+  <div class="footlinks"><a href="index.php">Home</a><a href="what-we-do.php">What We Do</a><a href="index.php#about">About</a><a href="audit.php">Performance Audit</a><a href="booking.php">Book a Call</a><a href="privacy.php">Privacy</a></div>
   <div class="footlinks foot-social"><a data-contact="linkedin" hidden target="_blank" rel="noopener">LinkedIn</a><a data-contact="facebook" hidden target="_blank" rel="noopener">Facebook</a><a data-contact="instagram" hidden target="_blank" rel="noopener">Instagram</a><a data-contact="email" hidden>Email</a></div>
  </div>
 </div>

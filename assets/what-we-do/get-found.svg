@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Search results with your business at the top and an AI assistant recommending it">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb03b"/><stop offset="1" stop-color="#ff9f0c"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#19110b" flood-opacity=".22"/></filter>
+  </defs>
+  <rect width="800" height="600" rx="40" fill="url(#bg)"/>
+  <circle cx="700" cy="90" r="150" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="40"/>
+  <circle cx="90" cy="560" r="90" fill="#fff" fill-opacity=".14"/>
+
+  <!-- search bar -->
+  <g filter="url(#sh)">
+    <rect x="90" y="78" width="520" height="74" rx="37" fill="#fff"/>
+  </g>
+  <circle cx="140" cy="115" r="15" fill="none" stroke="#19110b" stroke-width="6"/>
+  <path d="M151 126l14 14" stroke="#19110b" stroke-width="6" stroke-linecap="round"/>
+  <rect x="185" y="105" width="230" height="20" rx="10" fill="#ebe8de"/>
+  <rect x="540" y="93" width="50" height="44" rx="22" fill="#19110b"/>
+  <path d="M556 115h18M567 107l8 8-8 8" stroke="#ff9f0c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- results -->
+  <g filter="url(#sh)">
+    <rect x="90" y="186" width="470" height="116" rx="26" fill="#19110b"/>
+  </g>
+  <rect x="118" y="212" width="64" height="64" rx="18" fill="#ff9f0c"/>
+  <path d="M150 230l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z" fill="#19110b"/>
+  <rect x="204" y="218" width="190" height="18" rx="9" fill="#f5f3e8"/>
+  <rect x="204" y="248" width="270" height="12" rx="6" fill="#f5f3e8" fill-opacity=".45"/>
+  <g fill="#ff9f0c"><circle cx="210" cy="280" r="6"/><circle cx="228" cy="280" r="6"/><circle cx="246" cy="280" r="6"/><circle cx="264" cy="280" r="6"/><circle cx="282" cy="280" r="6"/></g>
+  <rect x="470" y="210" width="68" height="30" rx="15" fill="#ff9f0c"/>
+  <text x="504" y="231" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="#19110b">#1</text>
+
+  <g opacity=".95">
+    <rect x="90" y="320" width="470" height="84" rx="24" fill="#fff" fill-opacity=".9"/>
+    <rect x="118" y="342" width="40" height="40" rx="12" fill="#ebe8de"/>
+    <rect x="178" y="346" width="160" height="14" rx="7" fill="#d8d3c4"/>
+    <rect x="178" y="368" width="240" height="10" rx="5" fill="#ebe8de"/>
+  </g>
+  <g opacity=".7">
+    <rect x="90" y="420" width="470" height="84" rx="24" fill="#fff" fill-opacity=".8"/>
+    <rect x="118" y="442" width="40" height="40" rx="12" fill="#ebe8de"/>
+    <rect x="178" y="446" width="140" height="14" rx="7" fill="#d8d3c4"/>
+    <rect x="178" y="468" width="210" height="10" rx="5" fill="#ebe8de"/>
+  </g>
+
+  <!-- AI bubble -->
+  <g filter="url(#sh)">
+    <path d="M520 330h200a30 30 0 0 1 30 30v84a30 30 0 0 1-30 30H590l-30 26v-26h-40a30 30 0 0 1-30-30v-84a30 30 0 0 1 30-30z" fill="#f5f3e8"/>
+  </g>
+  <path d="M532 362l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#ff9f0c"/>
+  <rect x="566" y="360" width="150" height="14" rx="7" fill="#19110b"/>
+  <rect x="532" y="392" width="184" height="11" rx="5.5" fill="#c9c2b6"/>
+  <rect x="532" y="414" width="130" height="11" rx="5.5" fill="#c9c2b6"/>
+  <rect x="532" y="440" width="96" height="20" rx="10" fill="#ff9f0c"/>
+
+  <!-- map pin -->
+  <g filter="url(#sh)">
+    <path d="M690 160c-32 0-56 24-56 55 0 42 56 95 56 95s56-53 56-95c0-31-24-55-56-55z" fill="#19110b"/>
+  </g>
+  <circle cx="690" cy="214" r="20" fill="#ff9f0c"/>
+</svg>

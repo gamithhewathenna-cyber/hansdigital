@@ -7,6 +7,7 @@
  *   textarea  a few lines (line breaks are kept)
  *   list      one item per line
  *   repeater  a list of items, each with its own sub-fields
+ *   image     an uploaded picture (path in assets/uploads, '' = built-in picture)
  * The 'default' values are the original website text, used until a
  * section is edited in the admin area.
  */
@@ -100,6 +101,12 @@ function save_page_section(string $page, string $section, array $data): void
 function reset_page_section(string $page, string $section): void
 {
     try {
+        // Uploaded pictures of this section are deleted too
+        $fields = content_schema($page)[$section]['fields'] ?? [];
+        $q = db()->prepare('SELECT data FROM page_content WHERE page = ? AND section = ?');
+        $q->execute([$page, $section]);
+        $data = json_decode((string) $q->fetchColumn(), true) ?: [];
+        foreach ($fields as $name => $f) if ($f['type'] === 'image') delete_upload((string) ($data[$name] ?? ''));
         db()->prepare('DELETE FROM page_content WHERE page = ? AND section = ?')->execute([$page, $section]);
     } catch (Throwable $t) {}
 }
@@ -134,6 +141,12 @@ function content_clean_value(array $f, $raw)
 }
 
 /* ---------- Helpers for the public templates ---------- */
+
+/** URL of an image field: the uploaded file, or the built-in picture. */
+function content_image(string $path, string $fallback): string
+{
+    return str_starts_with($path, 'assets/uploads/') && is_file(APP_ROOT . '/' . $path) ? $path : $fallback;
+}
 
 const SPARK_SVG = '<svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v7M2 13l6-3M13 4l-3 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
 
