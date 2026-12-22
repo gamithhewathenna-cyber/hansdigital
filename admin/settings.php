@@ -8,6 +8,7 @@ $fields = [
     'email'       => ['Public email', 'hello@yourdomain.com.au', 'Shown as an email link in the footer and hero.'],
     'linkedin'    => ['LinkedIn URL', 'https://www.linkedin.com/in/your-name', ''],
     'instagram'   => ['Instagram URL', 'https://www.instagram.com/your-name', ''],
+    'facebook'    => ['Facebook URL', 'https://www.facebook.com/your-page', ''],
     'gtm_id'      => ['Google Tag Manager ID', 'GTM-XXXXXXX', 'Loads GTM / GA4 on every page.'],
     'site_url'    => ['Live website address', 'https://hansdigital.com.au', 'Used for canonical links and Google structured data.'],
 ];
@@ -19,7 +20,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $new = [];
     foreach ($fields as $key => $_) $new[$key] = trim((string) ($_POST[$key] ?? ''));
 
-    foreach (['booking_url', 'linkedin', 'instagram', 'site_url'] as $k) {
+    foreach (['booking_url', 'linkedin', 'instagram', 'facebook', 'site_url'] as $k) {
         if ($new[$k] !== '' && !is_https_url($new[$k])) $errors[] = $fields[$k][0] . ' must start with https://';
     }
     if ($new['email'] !== '' && !filter_var($new['email'], FILTER_VALIDATE_EMAIL)) $errors[] = 'Public email is not a valid email address.';

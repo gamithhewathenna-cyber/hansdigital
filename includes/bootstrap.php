@@ -78,7 +78,7 @@ function settings(): array
     if ($cache !== null) return $cache;
     $cache = [
         'photo' => '', 'booking_url' => '', 'email' => '', 'linkedin' => '',
-        'instagram' => '', 'gtm_id' => '', 'site_url' => '',
+        'instagram' => '', 'facebook' => '', 'gtm_id' => '', 'site_url' => '',
         'maintenance' => '0', 'maintenance_title' => '', 'maintenance_message' => '',
     ];
     try {

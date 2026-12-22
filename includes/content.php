@@ -46,6 +46,8 @@ function page_content(string $page): array
     foreach ($schema as $key => $section) {
         $values = content_defaults($section);
         $stored = $saved[$key] ?? [];
+        // Edits saved before the section's text was rewritten are ignored
+        if ((int) ($stored['_v'] ?? 1) < (int) ($section['version'] ?? 1)) $stored = [];
         if (array_key_exists('_show', $stored)) $values['_show'] = (bool) $stored['_show'];
         foreach ($section['fields'] as $name => $f) {
             if (!array_key_exists($name, $stored)) continue;
@@ -62,10 +64,13 @@ function page_content(string $page): array
 function page_section_edited(string $page, string $section): ?string
 {
     try {
-        $q = db()->prepare('SELECT updated_at FROM page_content WHERE page = ? AND section = ?');
+        $q = db()->prepare('SELECT updated_at, data FROM page_content WHERE page = ? AND section = ?');
         $q->execute([$page, $section]);
-        $v = $q->fetchColumn();
-        return $v === false ? null : (string) $v;
+        $row = $q->fetch();
+        if (!$row) return null;
+        $data = json_decode((string) $row['data'], true) ?: [];
+        $version = (int) (content_schema($page)[$section]['version'] ?? 1);
+        return (int) ($data['_v'] ?? 1) < $version ? null : (string) $row['updated_at'];
     } catch (Throwable $t) {
         return null;
     }
@@ -87,6 +92,7 @@ function ensure_page_content_table(): void
 function save_page_section(string $page, string $section, array $data): void
 {
     ensure_page_content_table();
+    $data['_v'] = (int) (content_schema($page)[$section]['version'] ?? 1);
     db()->prepare('INSERT INTO page_content (page, section, data) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = CURRENT_TIMESTAMP')
         ->execute([$page, $section, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)]);
 }
@@ -143,4 +149,15 @@ function heading_html(string $text, string $highlight, bool $spark = true): stri
 function text_html(string $text): string
 {
     return nl2br(e($text), false);
+}
+
+/** Text split into <p> paragraphs at empty lines. */
+function paras_html(string $text, string $class = ''): string
+{
+    $out = '';
+    foreach (preg_split('/\n\s*\n/', $text) as $p) {
+        if (trim($p) === '') continue;
+        $out .= '<p' . ($class !== '' ? ' class="' . e($class) . '"' : '') . '>' . text_html(trim($p)) . '</p>';
+    }
+    return $out;
 }

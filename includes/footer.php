@@ -1,8 +1,17 @@
 </main>
 <footer class="footer"><div class="wrap">
-<div class="foot-top"><div><a class="brand" href="index.php"><span class="logo">HW</span>Hans Wickramasinghe</a><p>Brisbane, Australia. Working with businesses across Australia.</p></div>
-<div class="footlinks"><a href="index.php">Home</a><a href="audit.php">Performance Audit</a><a href="booking.php">Book a Call</a><a href="privacy.php">Privacy</a><a data-contact="linkedin" hidden>LinkedIn</a><a data-contact="instagram" hidden>Instagram</a><a data-contact="email" hidden>Email</a></div></div>
-<div class="foot-bottom">© <span id="year"><?= date('Y') ?></span> Hans Wickramasinghe.</div>
+<div class="foot-top">
+ <div class="foot-brand">
+  <a class="brand" href="index.php"><span class="logo">HD</span><span class="brand-text">HANS DIGITAL<small>BIG BRAND THINKING. SMALL BUSINESS GROWTH.</small></span></a>
+  <p class="foot-person"><strong>Hans Wickramasinghe</strong>CEO &amp; Chief Strategist</p>
+  <p>Brisbane based. Working with businesses across Australia.</p>
+ </div>
+ <div class="foot-cols">
+  <div class="footlinks"><a href="index.php">Home</a><a href="index.php#about">About</a><a href="audit.php">Performance Audit</a><a href="booking.php">Book a Call</a><a href="privacy.php">Privacy</a></div>
+  <div class="footlinks foot-social"><a data-contact="linkedin" hidden target="_blank" rel="noopener">LinkedIn</a><a data-contact="facebook" hidden target="_blank" rel="noopener">Facebook</a><a data-contact="instagram" hidden target="_blank" rel="noopener">Instagram</a><a data-contact="email" hidden>Email</a></div>
+ </div>
+</div>
+<div class="foot-bottom">© <span id="year"><?= date('Y') ?></span> Hans Digital. All rights reserved.</div>
 </div></footer>
 <?php if ($page !== 'audit'): // Performance Audit popup (opened by every link to audit.php) ?>
 <div class="audit-modal" id="audit-modal" role="dialog" aria-modal="true" aria-labelledby="audit-title" hidden>

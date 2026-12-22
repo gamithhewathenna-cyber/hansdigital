@@ -16,6 +16,7 @@ $siteConfig = [
     'email'         => $s['email'],
     'linkedin'      => $s['linkedin'],
     'instagram'     => $s['instagram'],
+    'facebook'      => $s['facebook'],
     'gtmId'         => $s['gtm_id'],
     'siteUrl'       => $s['site_url'],
     'auditEndpoint' => 'api/audit.php',

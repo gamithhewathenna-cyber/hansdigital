@@ -24,7 +24,8 @@
   // [selector, stagger between siblings (s)]
   var groups = [
     ['.section .label, .section h2, .sec-head > div > p, .split .lead, .cta > div', 0],
-    ['.problem', .08], ['.acc-item', .08], ['.about-photo', 0], ['.cred', .08],
+    ['.problem', .08], ['.acc-item', .08], ['.about-photo', 0], ['.cred', .06], ['.about-lead, .creds-title, .about-copy > p', .05],
+    ['.result-card', .08], ['.sec-foot', 0], ['.ai-chat', 0], ['.ai-bubble', .25], ['.ai-copy > *', .06], ['.ai-checks li', .06], ['.quote-card', .1],
     ['.stats > div', .1], ['.brand-tile', .04], ['.step', .12], ['.cta .btn', 0],
     ['.page-head > *', .1], ['.booking-grid > *', .12], ['.legal > *', .03]
   ];
@@ -151,7 +152,7 @@
   });
 
   /* ---------- 3D tilt cards ---------- */
-  document.querySelectorAll('.step, .about-photo, .brand-tile, .panel').forEach(function (card) {
+  document.querySelectorAll('.step, .about-photo, .brand-tile, .panel, .result-card, .quote-card').forEach(function (card) {
     var max = card.classList.contains('brand-tile') ? 10 : 7;
     card.classList.add('tilt');
     card.addEventListener('mousemove', function (e) {
